@@ -1,0 +1,156 @@
+﻿@model GroceryStore.Models.ViewModels.CatalogViewModel
+@{
+    ViewData["Title"] = "Каталог";
+}
+
+<div class="row">
+    <!-- Боковая панель -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header fw-bold" style="background-color:#E31E24; color:white;">
+                📂 Категории
+            </div>
+            <div class="list-group list-group-flush">
+                <a asp-action="Index"
+                       class="list-group-item list-group-item-action @(Model.SelectedCategoryId == null ? "active" : "")">
+                    Все товары
+                </a>
+                @foreach (var cat in Model.Categories)
+                {
+                    <a asp-action="Index" asp-route-categoryId="@cat.Id"
+                           asp-route-search="@Model.SearchQuery"
+                           asp-route-sortBy="@Model.SortBy"
+                           class="list-group-item list-group-item-action @(Model.SelectedCategoryId == cat.Id ? "active" : "")">
+                        @cat.Icon @cat.Name
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Товары -->
+    <div class="col-md-9">
+        <!-- Сортировка -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">
+                @if (!string.IsNullOrEmpty(Model.SearchQuery))
+                {
+                    <span>Результаты: «@Model.SearchQuery»</span>
+                }
+                else
+                {
+                    <span>Каталог товаров</span>
+                }
+                <small class="text-muted">(@Model.Products.Count)</small>
+            </h4>
+
+            <div class="d-flex gap-1">
+                <a asp-action="Index"
+                       asp-route-categoryId="@Model.SelectedCategoryId"
+                       asp-route-search="@Model.SearchQuery"
+                       asp-route-sortBy="price_asc"
+                       class="btn btn-sm @(Model.SortBy == "price_asc" ? "btn-danger" : "btn-outline-secondary")">
+                    Цена ↑
+                </a>
+                <a asp-action="Index"
+                       asp-route-categoryId="@Model.SelectedCategoryId"
+                       asp-route-search="@Model.SearchQuery"
+                       asp-route-sortBy="price_desc"
+                       class="btn btn-sm @(Model.SortBy == "price_desc" ? "btn-danger" : "btn-outline-secondary")">
+                    Цена ↓
+                </a>
+                <a asp-action="Index"
+                       asp-route-categoryId="@Model.SelectedCategoryId"
+                       asp-route-search="@Model.SearchQuery"
+                       asp-route-sortBy="name"
+                       class="btn btn-sm @(Model.SortBy == "name" ? "btn-danger" : "btn-outline-secondary")">
+                    А-Я
+                </a>
+                <a asp-action="Index"
+                       asp-route-categoryId="@Model.SelectedCategoryId"
+                       asp-route-search="@Model.SearchQuery"
+                       asp-route-sortBy="discount"
+                       class="btn btn-sm @(Model.SortBy == "discount" ? "btn-danger" : "btn-outline-secondary")">
+                    🔥 Скидки
+                </a>
+            </div>
+        </div>
+
+        @if (!Model.Products.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-search fs-1 text-muted"></i>
+                <p class="text-muted mt-2">Товары не найдены</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col-6 col-lg-4">
+                        <div class="card h-100 border-0 shadow-sm hover-card position-relative">
+                            @if (product.DiscountPercent > 0)
+                            {
+                                <span class="badge bg-danger position-absolute top-0 start-0 m-2"
+                                      style="z-index:1; font-size: 0.85rem;">
+                                    -@product.DiscountPercent%
+                                </span>
+                            }
+
+                            <a asp-controller="Catalog" asp-action="Details"
+                                   asp-route-id="@product.Id">
+                                <img src="@product.ImageUrl" class="card-img-top p-3"
+                                     alt="@product.Name"
+                                     style="height:180px; object-fit:contain;">
+                            </a>
+
+                            <div class="card-body d-flex flex-column">
+                                <small class="text-muted">@product.Category?.Name</small>
+                                <h6 class="card-title mt-1">
+                                    <a asp-controller="Catalog" asp-action="Details"
+                                           asp-route-id="@product.Id"
+                                           class="text-decoration-none text-dark">
+                                        @product.Name
+                                    </a>
+                                </h6>
+                                <p class="small text-muted mb-2">@product.Description</p>
+
+                                <div class="mt-auto">
+                                    <div class="mb-2">
+                                        <span class="fs-5 fw-bold text-danger">
+                                            @product.Price.ToString("N2") ₽
+                                        </span>
+                                        @if (product.OldPrice.HasValue)
+                                        {
+                                            <small class="text-muted text-decoration-line-through ms-1">
+                                                @product.OldPrice.Value.ToString("N2") ₽
+                                            </small>
+                                        }
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="@(product.Stock > 0 ? "text-success" : "text-danger")">
+                                            @(product.Stock > 0 ? $"В наличии: {product.Stock}" : "Нет в наличии")
+                                        </small>
+
+                                        @if (product.Stock > 0 && User.Identity!.IsAuthenticated)
+                                        {
+                                            <form asp-controller="Cart" asp-action="Add" method="post">
+                                                <input type="hidden" name="productId" value="@product.Id" />
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-success">
+                                                    <i class="bi bi-cart-plus"></i> В корзину
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

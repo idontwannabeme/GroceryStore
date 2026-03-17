@@ -1,0 +1,33 @@
+.hover-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+    }
+
+.list-group-item.active {
+    background-color: #E31E24 !important;
+    border-color: #E31E24 !important;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.btn-danger,
+.bg-danger {
+    background-color: #E31E24 !important;
+    border-color: #E31E24 !important;
+}
+
+.text-danger {
+    color: #E31E24 !important;
+}

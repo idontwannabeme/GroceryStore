@@ -1,0 +1,69 @@
+﻿@model GroceryStore.Models.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Оформление заказа";
+}
+
+<h2 class="mb-4"><i class="bi bi-bag-check"></i> Оформление заказа</h2>
+
+<form asp-action="Checkout" method="post">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header fw-bold">📍 Доставка</div>
+                <div class="card-body">
+                    <label asp-for="DeliveryAddress" class="form-label"></label>
+                    <textarea asp-for="DeliveryAddress" class="form-control" rows="3"
+                              placeholder="г. Москва, ул. Примерная, д. 1, кв. 1"></textarea>
+                    <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header fw-bold">🛒 Товары в заказе</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var item in Model.Items)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@item.Product?.Name</strong>
+                                <br />
+                                <small class="text-muted">
+                                    @item.Product?.Price.ToString("N2") ₽ × @item.Quantity шт.
+                                </small>
+                            </div>
+                            <span class="fw-bold">
+                                @((item.Product!.Price * item.Quantity).ToString("N2")) ₽
+                            </span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card border-0 shadow sticky-top" style="top: 80px;">
+                <div class="card-body">
+                    <h5>Итого к оплате</h5>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Товаров:</span>
+                        <span>@Model.Items.Sum(i => i.Quantity) шт.</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Доставка:</span>
+                        <span class="text-success">Бесплатно</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="fs-4 fw-bold">Итого:</span>
+                        <span class="fs-4 fw-bold text-danger">@Model.Total.ToString("N2") ₽</span>
+                    </div>
+                    <button type="submit" class="btn btn-lg w-100 text-white fw-bold"
+                            style="background-color:#E31E24;">
+                        ✅ Подтвердить заказ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

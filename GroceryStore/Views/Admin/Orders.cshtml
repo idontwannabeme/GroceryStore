@@ -1,0 +1,69 @@
+﻿@model List<GroceryStore.Models.Order>
+@{
+    ViewData["Title"] = "Все заказы";
+}
+
+<h2 class="mb-4"><i class="bi bi-clipboard-check"></i> Все заказы</h2>
+
+@foreach (var order in Model)
+{
+    var statusClass = order.Status switch
+    {
+        "Новый" => "bg-primary",
+        "В обработке" => "bg-warning text-dark",
+        "Доставляется" => "bg-info",
+        "Доставлен" => "bg-success",
+        "Отменён" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h5>Заказ #@order.Id</h5>
+                    <small class="text-muted">@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</small>
+                    <br />
+                    <strong>Клиент:</strong> @order.User?.FullName
+                    <span class="text-muted">(@order.User?.Phone)</span>
+                    <br />
+                    <i class="bi bi-geo-alt"></i> @order.DeliveryAddress
+                </div>
+                <div class="text-end">
+                    <span class="badge @statusClass fs-6 mb-2">@order.Status</span>
+                    <br />
+                    <span class="fs-5 fw-bold">@order.TotalAmount.ToString("N2") ₽</span>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-2">
+                <table class="table table-sm table-striped mb-2">
+                    @foreach (var item in order.OrderItems)
+                    {
+                        <tr>
+                            <td>@item.Product?.Name</td>
+                            <td class="text-end">@item.Quantity шт.</td>
+                            <td class="text-end">@((item.Price * item.Quantity).ToString("N2")) ₽</td>
+                        </tr>
+                    }
+                </table>
+            </div>
+
+            <!-- Смена статуса -->
+            <div class="d-flex gap-1 mt-2">
+                @foreach (var status in new[] { "В обработке", "Доставляется", "Доставлен", "Отменён" })
+                {
+                    <form asp-action="UpdateOrderStatus" method="post">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <input type="hidden" name="status" value="@status" />
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-secondary"
+                            @(order.Status == status ? "disabled" : "")>
+                            @status
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+}

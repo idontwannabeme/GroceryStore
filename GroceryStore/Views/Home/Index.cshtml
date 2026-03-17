@@ -1,0 +1,81 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+    var categories = ViewBag.Categories as List<GroceryStore.Models.Category>;
+    var discountProducts = ViewBag.DiscountProducts as List<GroceryStore.Models.Product>;
+}
+
+<!-- Баннер -->
+<div class="p-5 mb-4 rounded-4 text-white text-center"
+     style="background: linear-gradient(135deg, #E31E24, #ff6b6b);">
+    <h1 class="display-4 fw-bold">🛒 Добро пожаловать в Пятёрочку!</h1>
+    <p class="lead">Свежие продукты с доставкой на дом. Низкие цены каждый день!</p>
+    <a class="btn btn-light btn-lg fw-bold px-5"
+           asp-controller="Catalog" asp-action="Index">
+        Перейти в каталог
+    </a>
+</div>
+
+<!-- Категории -->
+<h3 class="mb-3">📂 Категории</h3>
+<div class="row g-3 mb-5">
+    @if (categories != null)
+    {
+        @foreach (var cat in categories)
+        {
+            <div class="col-6 col-md-3">
+                <a asp-controller="Catalog" asp-action="Index"
+                       asp-route-categoryId="@cat.Id"
+                       class="text-decoration-none">
+                    <div class="card h-100 text-center border-0 shadow-sm hover-card">
+                        <div class="card-body">
+                            <div class="fs-1 mb-2">@cat.Icon</div>
+                            <h6 class="card-title">@cat.Name</h6>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    }
+</div>
+
+<!-- Акции -->
+@if (discountProducts != null && discountProducts.Any())
+{
+    <h3 class="mb-3">🔥 Акции и скидки</h3>
+    <div class="row g-3">
+        @foreach (var product in discountProducts)
+        {
+            <div class="col-6 col-md-3">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    @if (product.DiscountPercent > 0)
+                    {
+                        <span class="badge bg-danger position-absolute top-0 start-0 m-2"
+                              style="z-index:1; font-size: 0.85rem;">
+                            -@product.DiscountPercent%
+                        </span>
+                    }
+                    <img src="@product.ImageUrl" class="card-img-top p-3"
+                         alt="@product.Name" style="height:180px; object-fit:contain;">
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title">@product.Name</h6>
+                        <p class="text-muted small">@product.Description</p>
+                        <div class="mt-auto">
+                            <span class="fs-5 fw-bold text-danger">@product.Price.ToString("N2") ₽</span>
+                            @if (product.OldPrice.HasValue)
+                            {
+                                <small class="text-muted text-decoration-line-through ms-2">
+                                    @product.OldPrice.Value.ToString("N2") ₽
+                                </small>
+                            }
+                        </div>
+                        <a asp-controller="Catalog" asp-action="Details"
+                               asp-route-id="@product.Id"
+                               class="btn btn-outline-danger btn-sm mt-2">
+                            Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
